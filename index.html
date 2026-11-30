@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4b1025">
+<title>GSHD Kadro Oluşturucu</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+:root{
+ --wine:#4b1025;
+ --dark:#10060c;
+ --gold:#d4af37;
+ --light:#ffe6a0;
+ --metal:linear-gradient(115deg,#987021,#d4af37,#fff0b5,#b68b35);
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#50132c,#10060c 65%);
+ color:var(--light);
+ font-family:Montserrat,Arial,sans-serif;
+ min-height:100vh;
+}
+
+button,select{
+ font-family:inherit;
+ cursor:pointer;
+}
+
+.app{
+ max-width:850px;
+ margin:auto;
+ padding:12px;
+ animation:opening .8s ease both;
+}
+
+header{
+ text-align:center;
+ padding:22px 0;
+}
+
+.stars{
+ color:var(--gold);
+ font-size:23px;
+ letter-spacing:6px;
+ text-shadow:0 0 20px #d4af3755;
+}
+
+h1{
+ margin:8px 0;
+ font-size:34px;
+ font-weight:900;
+ background:var(--metal);
+ -webkit-background-clip:text;
+ color:transparent;
+}
+
+.subtitle{
+ font-size:10px;
+ letter-spacing:4px;
+ color:#d4af37;
+}
+
+.toolbar{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-bottom:15px;
+}
+
+button,select{
+ background:#361020;
+ border:1px solid #98742e;
+ color:var(--light);
+ border-radius:10px;
+ padding:12px;
+ font-size:11px;
+ font-weight:800;
+}
+
+.toolbar>*{
+ flex:1;
+ min-width:100px;
+}
+
+button:active{
+ transform:scale(.97);
+}
+
+#capture{
+ background:#210913;
+ border:1px solid #9c7631;
+ border-radius:18px;
+ padding:10px;
+}
+
+.match{
+ text-align:center;
+ padding:12px 0 20px;
+}
+
+.match h2{
+ font-size:clamp(16px,4vw,27px);
+ margin:12px 0;
+ font-weight:900;
+}
+
+.match small{
+ font-size:10px;
+ letter-spacing:2px;
+}
+
+#formationText{
+ font-family:Rajdhani,sans-serif;
+ font-size:36px;
+ color:var(--gold);
+ margin:8px;
+}
+
+.pitch{
+ position:relative;
+ height:660px;
+ overflow:hidden;
+ border:2px solid #d4af37;
+ border-radius:8px;
+ background:
+ repeating-linear-gradient(
+ 0deg,
+ #4b1025 0%,
+ #4b1025 10%,
+ #5c1730 10%,
+ #5c1730 20%
+ );
+ box-shadow:
+ inset 0 0 45px #0006,
+ 0 0 20px #d4af3720;
+}
+
+.lines{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+}
+
+.player{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ text-align:center;
+ cursor:pointer;
+ z-index:3;
+ transition:
+ left .8s cubic-bezier(.22,1,.36,1),
+ top .8s cubic-bezier(.22,1,.36,1),
+ width .5s ease;
+ animation:playerIn .65s ease both;
+}
+
+.shirt{
+ width:42px;
+ height:42px;
+ display:block;
+ margin:0 auto 4px;
+ filter:drop-shadow(0 4px 5px #0008);
+ transition:transform .3s;
+}
+
+.player:hover .shirt{
+ transform:translateY(-4px) scale(1.1);
+}
+
+.name{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:38px;
+ padding:5px 2px;
+ background:linear-gradient(145deg,#621a35,#210913);
+ border:1px solid #d4af37;
+ border-radius:6px;
+ font-size:clamp(9px,2.5vw,13px);
+ font-weight:800;
+ line-height:1.3;
+ overflow-wrap:anywhere;
+ box-shadow:0 3px 8px #0006;
+}
+
+.player:hover .name{
+ box-shadow:0 0 15px #d4af3770;
+}
+
+.status{
+ display:block;
+ font-size:8px;
+ font-weight:900;
+ margin-top:4px;
+ letter-spacing:.3px;
+}
+
+.doubt{
+ color:#ffd500;
+ animation:pulse 1.8s infinite;
+}
+
+.injured{color:#ff6565}
+.suspended{color:#ff9860}
+.ready{color:#72dca0}
+
+.section-title{
+ font-size:11px;
+ letter-spacing:2px;
+ border-bottom:1px solid #78562d;
+ padding:14px 0 10px;
+ margin:8px 0;
+}
+
+.roster{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;
+}
+
+.reserve{
+ background:linear-gradient(140deg,#431226,#2b0b19);
+ border:1px solid #76532c;
+ padding:11px 8px;
+ border-radius:8px;
+ font-size:11px;
+ font-weight:700;
+ cursor:pointer;
+ transition:.2s;
+ overflow-wrap:anywhere;
+}
+
+.reserve:hover{
+ border-color:var(--gold);
+ background:#601830;
+}
+
+.position{
+ color:#c7a75d;
+ font-size:9px;
+ display:block;
+ margin-bottom:4px;
+}
+
+.actions{
+ display:flex;
+ gap:10px;
+ margin:16px 0;
+}
+
+.gold{
+ flex:1;
+ background:var(--metal);
+ background-size:200% 100%;
+ color:#310b1d;
+ border:0;
+ padding:16px 8px;
+ font-weight:900;
+ animation:shine 5s infinite;
+ box-shadow:0 5px 20px #d4af3720;
+}
+
+.footer{
+ text-align:center;
+ padding:20px 0 6px;
+ font-size:10px;
+ letter-spacing:3px;
+ color:#b99a53;
+}
+
+.note{
+ font-size:10px;
+ text-align:center;
+ line-height:1.8;
+ opacity:.7;
+}
+
+#message{
+ text-align:center;
+ font-size:12px;
+ min-height:20px;
+}
+
+dialog{
+ width:min(94%,460px);
+ background:linear-gradient(145deg,#451126,#1b0711);
+ color:var(--light);
+ border:1px solid var(--gold);
+ border-radius:18px;
+ padding:20px;
+}
+
+dialog[open]{
+ animation:opening .3s ease;
+}
+
+dialog::backdrop{
+ background:#000b;
+ backdrop-filter:blur(6px);
+}
+
+dialog select{
+ width:100%;
+ margin:7px 0;
+}
+
+dialog h3{
+ font-size:15px;
+ line-height:1.6;
+}
+
+dialog label{
+ font-size:11px;
+}
+
+dialog .actions button{flex:1}
+
+@keyframes opening{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes playerIn{
+ from{opacity:0;scale:.75}
+ to{opacity:1;scale:1}
+}
+
+@keyframes pulse{
+ 0%,100%{opacity:1}
+ 50%{opacity:.55}
+}
+
+@keyframes shine{
+ 0%,100%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+}
+
+@keyframes titleIn{
+ from{opacity:0;letter-spacing:7px}
+ to{opacity:1;letter-spacing:0}
+}
+
+@media(min-width:650px){
+ .pitch{height:800px}
+ .shirt{width:55px;height:55px}
+ .roster{grid-template-columns:repeat(3,1fr)}
+}
+
+@media(max-width:380px){
+ .app{padding:7px}
+ #capture{padding:6px}
+ .name{font-size:9px}
+ .shirt{width:35px;height:35px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation:none!important;
+  transition:none!important;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+ <div class="stars">★★★★★</div>
+ <h1>GSHD VIP</h1>
+ <div class="subtitle">KADRO OLUŞTURUCU</div>
+</header>
+
+<div class="toolbar">
+
+<select id="formation" onchange="changeFormation()">
+
+<optgroup label="4 Defanslı Sistemler">
+ <option>4-2-3-1</option>
+ <option>4-3-3</option>
+ <option>4-4-2</option>
+ <option>4-1-4-1</option>
+ <option>4-3-2-1</option>
+ <option>4-2-2-2</option>
+ <option>4-1-2-1-2</option>
+ <option>4-5-1</option>
+ <option>4-2-4</option>
+</optgroup>
+
+<optgroup label="3 Defanslı Sistemler">
+ <option>3-5-2</option>
+ <option>3-4-3</option>
+ <option>3-4-2-1</option>
+ <option>3-4-1-2</option>
+ <option>3-2-4-1</option>
+ <option>3-3-3-1</option>
+</optgroup>
+
+<optgroup label="5 Defanslı Sistemler">
+ <option>5-3-2</option>
+ <option>5-4-1</option>
+ <option>5-2-3</option>
+ <option>5-2-2-1</option>
+ <option>5-1-2-2</option>
+</optgroup>
+
+</select>
+
+<button onclick="resetTeam()">MUHTEMEL 11</button>
+<button onclick="openStatus()">OYUNCU DURUMU</button>
+
+</div>
+
+<div id="capture">
+
+<div class="match">
+ <div class="stars">★★★★★</div>
+ <h2>BEŞİKTAŞ × GALATASARAY</h2>
+ <small>30.11.2026 • 21:00</small>
+ <div id="formationText">4-2-3-1</div>
+ <small>MUHTEMEL MAÇ KADROSU</small>
+</div>
+
+<div class="pitch" id="pitch">
+
+<svg class="lines" viewBox="0 0 340 660"
+ preserveAspectRatio="none"
+ fill="none" stroke="#d4af37" stroke-width="1.5">
+
+ <path d="M0 330H340"/>
+ <circle cx="170" cy="330" r="47"/>
+ <circle cx="170" cy="330" r="2" fill="#d4af37"/>
+
+ <path d="M65 0V100H275V0"/>
+ <path d="M115 0V35H225V0"/>
+ <path d="M65 660V560H275V660"/>
+ <path d="M115 660V625H225V660"/>
+
+ <path d="M130 100Q170 145 210 100"/>
+ <path d="M130 560Q170 515 210 560"/>
+
+ <circle cx="170" cy="72" r="2" fill="#d4af37"/>
+ <circle cx="170" cy="588" r="2" fill="#d4af37"/>
+
+</svg>
+
+</div>
+
+<h3 class="section-title">YEDEK ADAYLARI</h3>
+<div class="roster" id="bench"></div>
+
+<h3 class="section-title">SAKAT • ŞÜPHELİ • CEZALI</h3>
+<div class="roster" id="missing"></div>
+
+<div class="footer">GSHD VIP • GALATASARAY</div>
+
+</div>
+
+<div class="actions">
+ <button class="gold" onclick="saveImage()">↓ KAYDET</button>
+ <button class="gold" onclick="shareImage()">↗ PAYLAŞ</button>
+</div>
+
+<div id="message"></div>
+
+<div class="note">
+ Futbolcuya dokunarak kadronu düzenle.<br>
+ Kadro ve oyuncu durumları tahminidir, düzenlenebilir.
+</div>
+
+</div>
+
+<dialog id="playerModal">
+
+<h3 id="modalTitle">Futbolcu değiştir</h3>
+
+<label>Değiştirilecek pozisyon</label>
+<select id="slotSelect"></select>
+
+<label>Futbolcu seç</label>
+<select id="playerSelect"></select>
+
+<div class="actions">
+ <button class="gold" onclick="applyPlayer()">ONAYLA</button>
+ <button onclick="playerModal.close()">İPTAL</button>
+</div>
+
+</dialog>
+
+<dialog id="statusModal">
+
+<h3>Oyuncu durumunu düzenle</h3>
+
+<select id="statusPlayer" onchange="loadStatus()"></select>
+
+<select id="statusValue">
+ <option value="ready">Hazır</option>
+ <option value="doubt">Şüpheli</option>
+ <option value="injured">Sakat</option>
+ <option value="suspended">Cezalı</option>
+</select>
+
+<div class="actions">
+ <button class="gold" onclick="applyStatus()">KAYDET</button>
+ <button onclick="statusModal.close()">İPTAL</button>
+</div>
+
+</dialog>
+
+<script>
+
+// FUTBOLCU LİSTESİ
+// Resmi kadroya göre buradan güncellenebilir.
+
+const players=[
+ {name:"Uğurcan Çakır",pos:"GK"},
+ {name:"Wilfried Singo",pos:"DF"},
+ {name:"Davinson Sánchez",pos:"DF"},
+ {name:"Abdülkerim Bardakcı",pos:"DF"},
+ {name:"Ismail Jakobs",pos:"DF"},
+ {name:"Lucas Torreira",pos:"MF"},
+ {name:"Mario Lemina",pos:"MF"},
+ {name:"Yunus Akgün",pos:"FW"},
+ {name:"Aleksei Batrakov",pos:"MF"},
+ {name:"Leroy Sané",pos:"FW"},
+ {name:"Barış Alper Yılmaz",pos:"FW"},
+ {name:"Victor Osimhen",pos:"FW",status:"doubt"},
+ {name:"Roland Sallai",pos:"FW",status:"doubt"},
+ {name:"Rafael Leão",pos:"FW",status:"injured"},
+ {name:"Deniz Gül",pos:"FW",status:"doubt"},
+ {name:"Gabriel Sara",pos:"MF"},
+ {name:"İlkay Gündoğan",pos:"MF"},
+ {name:"Eren Elmalı",pos:"DF"},
+ {name:"Lesley Ugochukwu",pos:"MF"},
+ {name:"El Chadaille Bitshiabu",pos:"DF"},
+ {name:"Günay Güvenç",pos:"GK"}
+];
+
+players.forEach(p=>{
+ p.status=p.status||"ready";
+});
+
+const defaults={
+
+ "4-2-3-1":[0,1,2,3,4,5,6,7,8,9,10],
+ "4-3-3":[0,1,2,3,4,5,6,8,7,10,9],
+ "4-4-2":[0,1,2,3,4,7,5,8,9,10,11],
+ "4-1-4-1":[0,1,2,3,4,5,7,6,8,9,10],
+ "4-3-2-1":[0,1,2,3,4,5,6,15,8,9,10],
+ "4-2-2-2":[0,1,2,3,4,5,6,7,8,10,11],
+ "4-1-2-1-2":[0,1,2,3,4,5,6,15,8,10,11],
+ "4-5-1":[0,1,2,3,4,7,5,8,6,9,10],
+ "4-2-4":[0,1,2,3,4,5,6,7,11,10,9],
+
+ "3-5-2":[0,1,2,3,7,5,6,8,17,10,11],
+ "3-4-3":[0,1,2,3,7,5,6,17,9,10,11],
+ "3-4-2-1":[0,1,2,3,7,5,6,17,8,9,10],
+ "3-4-1-2":[0,1,2,3,7,5,6,17,8,10,11],
+ "3-2-4-1":[0,1,2,3,5,6,7,8,15,9,10],
+ "3-3-3-1":[0,1,2,3,5,6,15,7,8,9,10],
+
+ "5-3-2":[0,1,2,19,3,17,5,6,8,10,11],
+ "5-4-1":[0,1,2,19,3,17,7,5,8,9,10],
+ "5-2-3":[0,1,2,19,3,17,5,6,7,10,9],
+ "5-2-2-1":[0,1,2,19,3,17,5,6,8,9,10],
+ "5-1-2-2":[0,1,2,19,3,17,5,8,15,10,11]
+
+};
+
+const $=id=>document.getElementById(id);
+
+const playerModal=$("playerModal");
+const statusModal=$("statusModal");
+
+const labels={
+ ready:"HAZIR",
+ doubt:"ŞÜPHELİ",
+ injured:"SAKAT",
+ suspended:"CEZALI"
+};
+
+const positions={
+ GK:"KALECİ",
+ DF:"DEFANS",
+ MF:"ORTA SAHA",
+ FW:"HÜCUM"
+};
+
+let formation="4-2-3-1";
+let team=[...defaults[formation]];
+let elements=new Map();
+
+function unavailable(p){
+ return ["injured","suspended"].includes(p.status);
+}
+
+function statusHTML(p){
+
+ if(p.status==="ready")return "";
+
+ return `
+ <span class="status ${p.status}">
+ ${p.status==="doubt"?"●":"✚"}
+ ${labels[p.status]}
+ </span>`;
+}
+
+function shirt(id){
+
+ const gk=players[id].pos==="GK";
+ const shape="M21 5L8 12L1 28L13 35L18 25L18 60L46 60L46 25L51 35L63 28L56 12L43 5Q32 17 21 5Z";
+
+ return `
+ <svg class="shirt" viewBox="0 0 64 64">
+
+ <defs>
+  <clipPath id="shirt-${id}">
+   <path d="${shape}"/>
+  </clipPath>
+ </defs>
+
+ <g clip-path="url(#shirt-${id})">
+  <rect width="64" height="64"
+   fill="${gk?"#555":"#edb21c"}"/>
+  <rect width="32" height="64"
+   fill="${gk?"#222":"#ad0028"}"/>
+ </g>
+
+ <path d="${shape}" fill="none"
+  stroke="#d4af37" stroke-width="1.5"/>
+
+ <text x="39" y="23" font-size="5"
+  fill="#fff4b5" text-anchor="middle">★★★★★</text>
+
+ </svg>`;
+}
+
+function getGroups(){
+
+ const counts=formation.split("-").map(Number);
+ const groups=[];
+ let start=1;
+
+ counts.forEach(count=>{
+  groups.push(team.slice(start,start+count));
+  start+=count;
+ });
+
+ groups.reverse();
+ groups.push([team[0]]);
+
+ return groups;
+}
+
+function render(){
+
+ $("formationText").textContent=formation;
+
+ const pitch=$("pitch");
+ const groups=getGroups();
+
+ elements.forEach((el,id)=>{
+  if(!team.includes(id)){
+   el.remove();
+   elements.delete(id);
+  }
+ });
+
+ groups.forEach((group,row)=>{
+
+  const y=9+(row/(groups.length-1))*82;
+
+  group.forEach((id,col)=>{
+
+   const p=players[id];
+   const x=(col+.5)*100/group.length;
+
+   let el=elements.get(id);
+
+   if(!el){
+
+    el=document.createElement("div");
+    el.className="player";
+
+    el.style.left="50%";
+    el.style.top="50%";
+
+    pitch.appendChild(el);
+    elements.set(id,el);
+
+   }
+
+   el.style.width=Math.min(27,96/group.length)+"%";
+   el.style.maxWidth="150px";
+
+   el.innerHTML=`
+    ${shirt(id)}
+    <div class="name">${p.name}</div>
+    ${statusHTML(p)}
+   `;
+
+   el.onclick=()=>editPlayer(team.indexOf(id));
+
+   requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+     el.style.left=x+"%";
+     el.style.top=y+"%";
+    });
+   });
+
+  });
+ });
+
+ $("bench").innerHTML="";
+ $("missing").innerHTML="";
+
+ players.forEach((p,id)=>{
+
+  if(!team.includes(id)&&!unavailable(p)){
+
+   const el=document.createElement("div");
+   el.className="reserve";
+
+   el.innerHTML=`
+    <span class="position">${positions[p.pos]}</span>
+    ${p.name}
+    ${statusHTML(p)}
+   `;
+
+   el.onclick=()=>chooseReserve(id);
+
+   $("bench").appendChild(el);
+  }
+
+  if(p.status!=="ready"){
+
+   const el=document.createElement("div");
+   el.className="reserve";
+   el.innerHTML=p.name+statusHTML(p);
+
+   el.onclick=()=>openStatus(id);
+
+   $("missing").appendChild(el);
+  }
+
+ });
+
+ if(!$("missing").children.length){
+  $("missing").textContent="Eksik futbolcu bulunmuyor.";
+ }
+
+ persist();
+}
+
+function changeFormation(){
+
+ formation=$("formation").value;
+
+ const title=$("formationText");
+
+ title.style.animation="none";
+ void title.offsetWidth;
+ title.style.animation="titleIn .6s ease";
+
+ render();
+}
+
+function resetTeam(){
+
+ team=[...defaults[formation]];
+
+ team.forEach((id,i)=>{
+
+  if(unavailable(players[id])){
+
+   const replacement=findReplacement(id);
+
+   if(replacement!==-1){
+    team[i]=replacement;
+   }
+  }
+ });
+
+ render();
+}
+
+function findReplacement(id){
+
+ return players.findIndex((p,j)=>
+  !unavailable(p)&&
+  !team.includes(j)&&
+  p.pos===players[id].pos
+ );
+}
+
+function editPlayer(slot){
+
+ $("modalTitle").textContent="Futbolcu değiştir";
+
+ $("slotSelect").innerHTML=team.map((id,i)=>
+ `<option value="${i}">${players[id].name}</option>`
+ ).join("");
+
+ $("slotSelect").value=slot;
+
+ $("playerSelect").innerHTML=players.map((p,i)=>`
+ <option value="${i}" ${unavailable(p)?"disabled":""}>
+ ${p.name}${p.status==="ready"?"":" • "+labels[p.status]}
+ </option>
+ `).join("");
+
+ $("playerSelect").value=team[slot];
+
+ playerModal.showModal();
+}
+
+function chooseReserve(id){
+
+ const slot=team.findIndex(i=>
+  players[i].pos===players[id].pos
+ );
+
+ editPlayer(slot<0?10:slot);
+
+ $("playerSelect").value=id;
+}
+
+function applyPlayer(){
+
+ const slot=Number($("slotSelect").value);
+ const id=Number($("playerSelect").value);
+
+ if(!players[id]||unavailable(players[id]))return;
+
+ const oldSlot=team.indexOf(id);
+
+ if(oldSlot!==-1){
+  team[oldSlot]=team[slot];
+ }
+
+ team[slot]=id;
+
+ playerModal.close();
+ render();
+}
+
+function openStatus(id){
+
+ $("statusPlayer").innerHTML=players.map((p,i)=>
+ `<option value="${i}">${p.name}</option>`
+ ).join("");
+
+ if(Number.isInteger(id)){
+  $("statusPlayer").value=id;
+ }
+
+ loadStatus();
+
+ statusModal.showModal();
+}
+
+function loadStatus(){
+
+ const id=Number($("statusPlayer").value);
+
+ $("statusValue").value=players[id].status;
+}
+
+function applyStatus(){
+
+ const id=Number($("statusPlayer").value);
+
+ players[id].status=$("statusValue").value;
+
+ if(unavailable(players[id])&&team.includes(id)){
+
+  const replacement=findReplacement(id);
+
+  if(replacement!==-1){
+   team[team.indexOf(id)]=replacement;
+  }else{
+   $("message").textContent=
+   "Uygun yedek bulunamadı. İlk 11'i düzenle.";
+  }
+
+ }
+
+ statusModal.close();
+ render();
+}
+
+// KADROYU CİHAZDA SAKLA
+
+function persist(){
+
+ try{
+  localStorage.setItem("gshd-lineup-v3",JSON.stringify({
+   formation,
+   team,
+   statuses:players.map(p=>p.status)
+  }));
+ }catch(e){}
+}
+
+function restore(){
+
+ try{
+
+  const saved=JSON.parse(
+   localStorage.getItem("gshd-lineup-v3")
+  );
+
+  if(!saved)return;
+
+  if(defaults[saved.formation]){
+   formation=saved.formation;
+  }
+
+  if(Array.isArray(saved.team)&&
+     saved.team.length===11&&
+     new Set(saved.team).size===11&&
+     saved.team.every(id=>Number.isInteger(id)&&players[id])){
+   team=saved.team;
+  }
+
+  if(Array.isArray(saved.statuses)){
+   saved.statuses.forEach((s,i)=>{
+    if(players[i]&&labels[s]){
+     players[i].status=s;
+    }
+   });
+  }
+
+  $("formation").value=formation;
+
+ }catch(e){}
+}
+
+// PNG GÖRSEL OLUŞTUR
+
+async function createImage(){
+
+ if(typeof html2canvas!=="function"){
+  throw new Error("Görsel kütüphanesi yüklenemedi.");
+ }
+
+ if(document.fonts){
+  await document.fonts.ready;
+ }
+
+ await new Promise(resolve=>setTimeout(resolve,900));
+
+ return html2canvas($("capture"),{
+
+  scale:3,
+  backgroundColor:"#210913",
+  useCORS:true,
+  logging:false,
+
+  onclone:doc=>{
+
+   doc.querySelectorAll("#capture *").forEach(el=>{
+    el.style.animation="none";
+    el.style.transition="none";
+    el.style.opacity="1";
+   });
+
+  }
+
+ });
+}
+
+function downloadCanvas(canvas){
+
+ const link=document.createElement("a");
+
+ link.download="Galatasaray-"+formation+".png";
+ link.href=canvas.toDataURL("image/png");
+
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+}
+
+async function saveImage(){
+
+ try{
+
+  $("message").textContent="Görsel hazırlanıyor...";
+
+  const canvas=await createImage();
+
+  downloadCanvas(canvas);
+
+  $("message").textContent="İndirme başlatıldı.";
+
+ }catch(e){
+
+  $("message").textContent=
+  "Görsel oluşturulamadı. İnternet bağlantını kontrol et.";
+
+ }
+}
+
+async function shareImage(){
+
+ try{
+
+  $("message").textContent="Paylaşım hazırlanıyor...";
+
+  const canvas=await createImage();
+
+  const blob=await new Promise(resolve=>
+   canvas.toBlob(resolve,"image/png")
+  );
+
+  if(!blob)throw new Error("PNG oluşturulamadı.");
+
+  const file=new File(
+   [blob],
+   "Galatasaray-"+formation+".png",
+   {type:"image/png"}
+  );
+
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+
+   try{
+
+    await navigator.share({
+     files:[file],
+     title:"Galatasaray Kadrom",
+     text:"Benim Galatasaray ilk 11'im!"
+    });
+
+    $("message").textContent="";
+
+   }catch(e){
+
+    if(e.name==="AbortError"){
+     $("message").textContent="Paylaşım iptal edildi.";
+     return;
+    }
+
+    downloadCanvas(canvas);
+
+    $("message").textContent=
+    "Görseli Telegram veya WhatsApp üzerinden paylaşabilirsin.";
+
+   }
+
+  }else{
+
+   downloadCanvas(canvas);
+
+   $("message").textContent=
+   "Görseli Telegram veya WhatsApp üzerinden paylaşabilirsin.";
+
+  }
+
+ }catch(e){
+
+  $("message").textContent="Paylaşım tamamlanamadı.";
+
+ }
+}
+
+restore();
+render();
+
+</script>
+</body>
+</html>
